@@ -1,8 +1,19 @@
 // Header style on scroll
+// Header: translucent once the page scrolls, hidden while scrolling down, back as soon as you scroll up
 const header = document.querySelector('.site-header');
-const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 20);
+let lastY = window.scrollY;
+const onScroll = () => {
+  const y = window.scrollY;
+  header.classList.toggle('scrolled', y > 20);
+  const menuOpen = document.getElementById('menu').classList.contains('open');
+  if (Math.abs(y - lastY) > 6) {
+    header.classList.toggle('nav-hidden', y > lastY && y > 120 && !menuOpen);
+    lastY = y;
+  }
+};
 onScroll();
 window.addEventListener('scroll', onScroll, { passive: true });
+header.addEventListener('focusin', () => header.classList.remove('nav-hidden'));
 
 // Mobile menu
 const toggle = document.querySelector('.nav-toggle');

@@ -24,6 +24,40 @@ const io = 'IntersectionObserver' in window
   : null;
 document.querySelectorAll('.reveal').forEach(el => io ? io.observe(el) : el.classList.add('visible'));
 
+// Domains: full-screen panels stacked with position: sticky.
+// Each next panel slides up over the previous one; scrolling back reverses it.
+const domains = [...document.querySelectorAll('.domain')];
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+if (domains.length) {
+  // A panel taller than the screen sticks by its bottom edge, so its whole content stays readable.
+  const setOffsets = () => domains.forEach(d => {
+    d.style.top = Math.min(0, window.innerHeight - d.offsetHeight) + 'px';
+  });
+  // The panel being covered recedes slightly and darkens.
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const vh = window.innerHeight;
+    domains.forEach((d, i) => {
+      const next = domains[i + 1];
+      const p = next ? Math.min(1, Math.max(0, (vh - next.getBoundingClientRect().top) / vh)) : 0;
+      d.style.setProperty('--shade', (p * .55).toFixed(3));
+      if (!reduceMotion.matches) d.firstElementChild.style.transform = p ? `scale(${(1 - p * .06).toFixed(4)})` : '';
+    });
+  };
+  const request = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+  setOffsets(); update();
+  window.addEventListener('scroll', request, { passive: true });
+  window.addEventListener('resize', () => { setOffsets(); request(); });
+  window.addEventListener('load', () => { setOffsets(); request(); });
+}
+
+// Domain buttons preselect the matching option in the contact form
+document.querySelectorAll('[data-domaine]').forEach(a => a.addEventListener('click', () => {
+  const select = document.querySelector('#contact-form select[name="domaine"]');
+  if (select) select.value = a.dataset.domaine;
+}));
+
 // Contact form: sent by FormSubmit (GitHub Pages has no backend)
 const CONTACT_EMAIL = 'ibrahim-ly@itnetwork-solutions.com';
 const form = document.getElementById('contact-form');
